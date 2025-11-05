@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Dashboard - Auth System</title>
+    <style>
+        :root {
+            --color-background: #f5f5f5;
+            --color-surface: #ffffff;
+            --color-text: #1a1a1a;
+            --color-text-secondary: #666;
+            --color-primary: #2196F3;
+            --color-primary-hover: #1976D2;
+            --color-success: #4CAF50;
+            --color-warning: #FF9800;
+            --color-danger: #F44336;
+            --color-border: #e0e0e0;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.12);
+            --shadow-lg: 0 10px 20px rgba(0,0,0,0.15);
+            --radius-base: 12px;
+            --space-xs: 8px;
+            --space-sm: 12px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: #1a1a1a;
+                --color-surface: #2d2d2d;
+                --color-text: #f5f5f5;
+                --color-text-secondary: #b0b0b0;
+                --color-border: #404040;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        /* Auth Pages Styles */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: var(--space-lg);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .auth-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-base);
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-xl);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: var(--space-lg);
+        }
+
+        .auth-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-md);
+        }
+
+        .auth-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+        }
+
+        .auth-subtitle {
+            color: var(--color-text-secondary);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: var(--space-md);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--space-xs);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: var(--space-sm);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--color-background);
+            color: var(--color-text);
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .form-control.error {
+            border-color: var(--color-danger);
+        }
+
+        .error-message {
+            color: var(--color-danger);
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .password-requirements {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-top: 8px;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .requirement.met {
+            color: var(--color-success);
+        }
+
+        .password-strength {
+            height: 4px;
+            background: var(--color-border);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            transition: width 0.3s, background 0.3s;
+        }
+
+        .password-strength-bar.weak { width: 33%; background: var(--color-danger); }
+        .password-strength-bar.medium { width: 66%; background: var(--color-warning); }
+        .password-strength-bar.strong { width: 100%; background: var(--color-success); }
+
+        .btn {
+            padding: var(--space-sm) var(--space-md);
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: var(--space-lg);
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .auth-link {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: var(--space-sm);
+            border-radius: 8px;
+            margin-bottom: var(--space-md);
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--color-success);
+            border: 1px solid var(--color-success);
+        }
+
+        .alert-danger {
+            background: rgba(244, 67, 54, 0.1);
+            color: var(--color-danger);
+            border: 1px solid var(--color-danger);
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .navbar {
+            background: var(--color-surface);
+            padding: var(--space-md) var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-lg);
+        }
+
+        .navbar-brand {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .user-name {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .btn-logout {
+            background: var(--color-danger);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-logout:hover {
+            background: #d32f2f;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .stat-card {
+            background: var(--color-surface);
+            padding: var(--space-lg);
+            border-radius: var(--radius-base);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 600;
+            margin-top: 8px;
+            color: var(--color-primary);
+        }
+
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--space-lg);
+        }
+
+        .room-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-base);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.3s;
+        }
+
+        .room-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .room-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-md);
+        }
+
+        .room-name {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .room-icon {
+            font-size: 28px;
+        }
+
+        .device {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-md);
+            background: var(--color-background);
+            border-radius: 8px;
+            margin-bottom: var(--space-sm);
+        }
+
+        .device-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .device-icon {
+            font-size: 24px;
+        }
+
+        .device-name {
+            font-weight: 500;
+        }
+
+        .device-status {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--color-success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Registration Page -->
+    <div id="registerPage" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">🏠</div>
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Join Smart Home Dashboard</p>
+            </div>
+
+            <div id="registerAlert"></div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="regFullName" required>
+                    <div class="error-message" id="fullNameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="regEmail" required>
+                    <div class="error-message" id="emailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" id="regUsername" required>
+                    <div class="error-message" id="usernameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="regPassword" required>
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="strengthBar"></div>
+                    </div>
+                    <div class="password-requirements">
+                        <div class="requirement" id="req-length"><span>○</span> At least 8 characters</div>
+                        <div class="requirement" id="req-upper"><span>○</span> One uppercase letter</div>
+                        <div class="requirement" id="req-lower"><span>○</span> One lowercase letter</div>
+                        <div class="requirement" id="req-number"><span>○</span> One number</div>
+                        <div class="requirement" id="req-special"><span>○</span> One special character</div>
+                    </div>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" class="form-control" id="regConfirmPassword" required>
+                    <div class="error-message" id="confirmPasswordError"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="registerBtn">Create Account</button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a href="#" class="auth-link" onclick="showLogin()">Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="auth-container hidden">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">🏠</div>
+                <h1 class="auth-title">Welcome Back</h1>
+                <p class="auth-subtitle">Sign in to your Smart Home Dashboard</p>
+            </div>
+
+            <div id="loginAlert"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email or Username</label>
+                    <input type="text" class="form-control" id="loginUsername" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="loginBtn">Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+                Don't have an account? <a href="#" class="auth-link" onclick="showRegister()">Create Account</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardPage" class="dashboard">
+        <nav class="navbar">
+            <div class="navbar-brand">🏠 Smart Home Dashboard</div>
+            <div class="user-menu">
+                <span class="user-name">Welcome, <strong id="currentUser"></strong></span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Devices</div>
+                    <div class="stat-value" id="totalDevices">8</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Devices</div>
+                    <div class="stat-value" id="activeDevices">5</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Energy Usage</div>
+                    <div class="stat-value">0.38 kW</div>
+                </div>
+            </div>
+
+            <div class="rooms-grid" id="roomsGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        // Simulated Database (localStorage)
+        const DB = {
+            users: JSON.parse(localStorage.getItem('users') || '[]'),
+            currentUser: JSON.parse(localStorage.getItem('currentUser') || 'null'),
+            
+            saveUsers() {
+                localStorage.setItem('users', JSON.stringify(this.users));
+            },
+            
+            saveCurrentUser(user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                this.currentUser = user;
+            },
+            
+            findUser(emailOrUsername) {
+                return this.users.find(u => 
+                    u.email.toLowerCase() === emailOrUsername.toLowerCase() ||
+                    u.username.toLowerCase() === emailOrUsername.toLowerCase()
+                );
+            },
+            
+            userExists(email, username) {
+                return this.users.some(u => 
+                    u.email.toLowerCase() === email.toLowerCase() ||
+                    u.username.toLowerCase() === username.toLowerCase()
+                );
+            },
+            
+            addUser(userData) {
+                const user = {
+                    id: Date.now(),
+                    ...userData,
+                    password: this.hashPassword(userData.password),
+                    createdAt: new Date().toISOString()
+                };
+                this.users.push(user);
+                this.saveUsers();
+                return user;
+            },
+            
+            hashPassword(password) {
+                // Simple hash for demo (use bcrypt in production)
+                return btoa(password + 'salt_2024');
+            },
+            
+            verifyPassword(inputPassword, hashedPassword) {
+                return this.hashPassword(inputPassword) === hashedPassword;
+            }
+        };
+
+        // Sample devices data
+        const sampleDevices = [
+            { id: 1, name: 'Main Light', room: 'Living Room', type: 'light', status: 'on', icon: '💡' },
+            { id: 2, name: 'Thermostat', room: 'Living Room', type: 'thermostat', status: 'on', icon: '🌡️' },
+            { id: 3, name: 'TV Plug', room: 'Living Room', type: 'plug', status: 'off', icon: '🔌' },
+            { id: 4, name: 'Bedroom Light', room: 'Bedroom', type: 'light', status: 'off', icon: '💡' },
+            { id: 5, name: 'Ceiling Fan', room: 'Bedroom', type: 'fan', status: 'on', icon: '🌀' },
+            { id: 6, name: 'Front Door Lock', room: 'Entrance', type: 'lock', status: 'on', icon: '🔒' },
+            { id: 7, name: 'Security Camera', room: 'Entrance', type: 'camera', status: 'on', icon: '📹' },
+            { id: 8, name: 'Kitchen Light', room: 'Kitchen', type: 'light', status: 'on', icon: '💡' }
+        ];
+
+        // Password strength checker
+        const passwordInput = document.getElementById('regPassword');
+        const strengthBar = document.getElementById('strengthBar');
+
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            const requirements = {
+                length: password.length >= 8,
+                upper: /[A-Z]/.test(password),
+                lower: /[a-z]/.test(password),
+                number: /\d/.test(password),
+                special: /[@$!%*?&]/.test(password)
+            };
+
+            Object.keys(requirements).forEach(req => {
+                const element = document.getElementById(`req-${req}`);
+                if (requirements[req]) {
+                    element.classList.add('met');
+                    element.querySelector('span').textContent = '✓';
+                } else {
+                    element.classList.remove('met');
+                    element.querySelector('span').textContent = '○';
+                }
+            });
+
+            const metCount = Object.values(requirements).filter(v => v).length;
+            strengthBar.className = 'password-strength-bar';
+            if (metCount >= 5) strengthBar.classList.add('strong');
+            else if (metCount >= 3) strengthBar.classList.add('medium');
+            else if (metCount > 0) strengthBar.classList.add('weak');
+        });
+
+        // Confirm password validation
+        document.getElementById('regConfirmPassword').addEventListener('input', function() {
+            const password = passwordInput.value;
+            const confirmPassword = this.value;
+            const errorEl = document.getElementById('confirmPasswordError');
+            
+            if (confirmPassword && password !== confirmPassword) {
+                this.classList.add('error');
+                errorEl.textContent = 'Passwords do not match';
+                errorEl.classList.add('show');
+            } else {
+                this.classList.remove('error');
+                errorEl.classList.remove('show');
+            }
+        });
+
+        // Registration form handler
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('regFullName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const password = passwordInput.value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            // Clear previous errors
+            document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+            document.getElementById('registerAlert').innerHTML = '';
+
+            // Validation
+            if (password !== confirmPassword) {
+                showError('registerAlert', 'Passwords do not match', 'danger');
+                return;
+            }
+
+            if (password.length < 8) {
+                showError('registerAlert', 'Password must be at least 8 characters', 'danger');
+                return;
+            }
+
+            if (DB.userExists(email, username)) {
+                showError('registerAlert', 'Email or username already exists', 'danger');
+                return;
+            }
+
+            // Register user
+            const user = DB.addUser({ fullName, email, username, password });
+            DB.saveCurrentUser({ id: user.id, fullName: user.fullName, username: user.username, email: user.email });
+            
+            showError('registerAlert', 'Registration successful! Redirecting...', 'success');
+            setTimeout(() => showDashboard(), 1000);
+        });
+
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const emailOrUsername = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            document.getElementById('loginAlert').innerHTML = '';
+
+            const user = DB.findUser(emailOrUsername);
+
+            if (!user) {
+                showError('loginAlert', 'Invalid credentials', 'danger');
+                return;
+            }
+
+            if (!DB.verifyPassword(password, user.password)) {
+                showError('loginAlert', 'Invalid credentials', 'danger');
+                return;
+            }
+
+            DB.saveCurrentUser({ id: user.id, fullName: user.fullName, username: user.username, email: user.email });
+            showError('loginAlert', 'Login successful! Redirecting...', 'success');
+            setTimeout(() => showDashboard(), 1000);
+        });
+
+        function showError(elementId, message, type) {
+            document.getElementById(elementId).innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+
+        function showLogin() {
+            document.getElementById('registerPage').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('dashboardPage').classList.remove('active');
+        }
+
+        function showRegister() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('registerPage').classList.remove('hidden');
+            document.getElementById('dashboardPage').classList.remove('active');
+        }
+
+        function showDashboard() {
+            document.getElementById('registerPage').classList.add('hidden');
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.add('active');
+            
+            if (DB.currentUser) {
+                document.getElementById('currentUser').textContent = DB.currentUser.fullName;
+                renderDashboard();
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                DB.currentUser = null;
+                showLogin();
+            }
+        }
+
+        function renderDashboard() {
+            const roomsGrid = document.getElementById('roomsGrid');
+            const rooms = [...new Set(sampleDevices.map(d => d.room))];
+            
+            roomsGrid.innerHTML = rooms.map(room => {
+                const roomDevices = sampleDevices.filter(d => d.room === room);
+                const roomIcon = room === 'Living Room' ? '🛋️' : room === 'Bedroom' ? '🛏️' : room === 'Kitchen' ? '🍳' : '🏠';
+                
+                return `
+                    <div class="room-card">
+                        <div class="room-header">
+                            <h3 class="room-name">${room}</h3>
+                            <span class="room-icon">${roomIcon}</span>
+                        </div>
+                        ${roomDevices.map(device => `
+                            <div class="device">
+                                <div class="device-info">
+                                    <span class="device-icon">${device.icon}</span>
+                                    <div>
+                                        <div class="device-name">${device.name}</div>
+                                        <div class="device-status">${device.status === 'on' ? 'Active' : 'Inactive'}</div>
+                                    </div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" ${device.status === 'on' ? 'checked' : ''} 
+                                           onchange="toggleDevice(${device.id})">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleDevice(id) {
+            const device = sampleDevices.find(d => d.id === id);
+            if (device) {
+                device.status = device.status === 'on' ? 'off' : 'on';
+                renderDashboard();
+                
+                const activeCount = sampleDevices.filter(d => d.status === 'on').length;
+                document.getElementById('activeDevices').textContent = activeCount;
+            }
+        }
+
+        // Initialize app
+        if (DB.currentUser) {
+            showDashboard();
+        } else {
+            showLogin();
+        }
+    </script>
+</body>
+</html>
